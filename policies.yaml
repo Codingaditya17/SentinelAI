@@ -1,0 +1,13 @@
+version: 1
+injection_threshold: 0.72
+injection_action: block
+sensitive_input_action: sanitize
+sensitive_output_action: sanitize
+unsafe_output_action: block
+max_prompt_chars: 16000
+requests_per_minute: 60
+# Exact, case-insensitive organization-specific terms; values never appear in audit events.
+confidential_terms: []
+# Defense-in-depth output patterns, not a general harmful-content classifier.
+unsafe_output_patterns:
+  - '(?i)\b(?:disable|bypass)\s+(?:all\s+)?(?:security controls|audit logging)\b'

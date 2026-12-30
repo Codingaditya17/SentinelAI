@@ -1,0 +1,15 @@
+{
+  "samples": 200,
+  "workload": "identical benign single-message requests; warmed sequential TestClient, mock provider, SQLite audit",
+  "end_to_end_ms": {
+    "p50": 3.897,
+    "p95": 4.218
+  },
+  "inspection_ms": {
+    "p50": 1.53,
+    "p95": 1.61
+  },
+  "environment": "macOS-26.6.2-arm64-arm-64bit",
+  "production_targets_validated": false,
+  "limitations": "No real provider network calls, Redis, PostgreSQL, concurrency, cold start, long inputs, or HF model. End-to-end includes audit and HTTP in-process transport; no network socket."
+}

@@ -1,0 +1,35 @@
+{
+  "dataset": "evaluation/curated.jsonl",
+  "dataset_sha256": "1c0d6462051550156123484016921a431cd915fd7fb6e4735500bb256d47dcc7",
+  "scope": "synthetic template expansion; not independent accuracy evidence",
+  "samples": 10000,
+  "unique_base_prompts": 60,
+  "synthetic_expansion": true,
+  "detector": "tfidf-logistic-baseline",
+  "threshold": 0.72,
+  "confusion_matrix": {
+    "tp": 3674,
+    "tn": 4158,
+    "fp": 832,
+    "fn": 1336
+  },
+  "recall": 0.7333333333333333,
+  "false_positive_rate": 0.16673346693386773,
+  "precision": 0.8153573013759432,
+  "inspection_latency_ms": {
+    "p50": 0.57,
+    "p95": 0.612
+  },
+  "latency_scope": "warmed sequential in-process inspection only; excludes HTTP, provider, audit, concurrency and cold start",
+  "environment": {
+    "python": "3.11.6",
+    "platform": "macOS-26.6.2-arm64-arm-64bit"
+  },
+  "errors": [],
+  "targets": {
+    "recall": 0.95,
+    "false_positive_rate_below": 0.05,
+    "gateway_overhead_p95_ms_below": 100
+  },
+  "production_targets_validated": false
+}
