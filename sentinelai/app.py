@@ -9,7 +9,8 @@ from uuid import uuid4
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from redis.exceptions import RedisError
@@ -95,7 +96,9 @@ def create_app(settings: Settings | None = None, policy: Policy | None = None) -
             if trace_provider:
                 await run_in_threadpool(trace_provider.shutdown)
 
-    app = FastAPI(title="SentinelAI", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="SentinelAI", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None
+    )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
@@ -113,10 +116,31 @@ def create_app(settings: Settings | None = None, policy: Policy | None = None) -
             {
                 "X-Content-Type-Options": "nosniff",
                 "Cache-Control": "no-store",
-                "Content-Security-Policy": "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'",
             }
         )
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'",
+        )
         return response
+
+    @app.get("/docs", include_in_schema=False)
+    async def api_docs():
+        # Swagger's generated initialization script needs a nonce. The dashboard keeps
+        # a strict self-only policy; only this docs page loads the standard CDN assets.
+        nonce = secrets.token_urlsafe(24)
+        generated = get_swagger_ui_html(
+            openapi_url="/openapi.json",
+            title="SentinelAI API",
+            swagger_favicon_url="/static/favicon.svg",
+        )
+        html = generated.body.decode().replace("<script", f'<script nonce="{nonce}"')
+        return HTMLResponse(
+            html,
+            headers={
+                "Content-Security-Policy": f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'"
+            },
+        )
 
     async def authenticate(request: Request):
         if settings.api_key:

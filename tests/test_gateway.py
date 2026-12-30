@@ -305,3 +305,16 @@ def test_upstream_errors_are_private(client, failure):
         assert "untrusted" not in response.text
     finally:
         client.portal.call(client.app.state.providers.client.aclose)
+
+
+def test_api_docs_use_nonce_without_changing_dashboard_csp(client):
+    import re
+
+    docs = client.get("/docs")
+    assert docs.status_code == 200
+    nonce = re.search(r'<script nonce="([^"]+)"', docs.text).group(1)
+    assert f"script-src 'nonce-{nonce}'" in docs.headers["content-security-policy"]
+    assert "cdn.jsdelivr.net" in docs.text
+    assert "nonce-" not in client.get("/").headers["content-security-policy"]
+    assert client.get("/static/favicon.svg").status_code == 200
+    assert "/v1/chat/completions" in client.get("/openapi.json").json()["paths"]
