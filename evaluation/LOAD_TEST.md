@@ -8,6 +8,20 @@ Every measured request traverses gateway Bearer authentication, the configured r
 
 The runner uses an isolated operator policy with a **1,000,000 requests/minute quota** so the default 60/minute limit does not dominate a throughput test. Rate limiting remains enabled and executes for every request. This explicit benchmark quota is not the application's default. The maximum configurable operator quota was raised to support load testing; its default remains 60.
 
+## Published 100,000-request result
+
+Measured against source commit `21ff205` with a clean working tree, a single local gateway worker, PostgreSQL 17 and Redis 7 containers, and the deterministic mock provider:
+
+| Concurrent clients | Measured requests | Throughput (req/s) | P50 (ms) | P95 (ms) | P99 (ms) | Unexpected failures |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | 10,000 | 354.947 | 28.302 | 34.961 | 47.331 | 0 |
+| 50 | 30,000 | 347.423 | 158.378 | 181.517 | 198.862 | 0 |
+| 100 | 60,000 | 571.811 | 177.240 | 326.429 | 370.965 | 0 |
+
+All phases together contained **100,000 requests**: **60,000 allowed, 20,000 sanitized, and 20,000 expected injection blocks**. There were no unexpected failures, HTTP 429/5xx responses, or server error log lines. Exactly 100,000 additional audit events were committed. The original <100 ms P95 target was exceeded at 50 and 100 clients. These are observed local mock-provider results, not production SLOs or live-provider latency.
+
+The [JSON summary](reports/concurrent-100k.json), [100,000 raw samples](reports/concurrent-100k.csv.gz), and [service image/resource metadata](reports/concurrent-100k-services.json) are checked in. The raw CSV was independently checked for unique request indices, status/decision counts, percentile calculations, checksum, and audit-count reconciliation. All latency samples, including the slowest, are retained. Throughput is a whole-phase average, not a guaranteed minimum rate. Phases ran sequentially; cache state and host activity may differ, so this is not an isolated A/B comparison of concurrency levels.
+
 ## Reproduce with PostgreSQL and Redis
 
 From the repository root, with Python 3.11, pinned dependencies and a running Docker daemon:

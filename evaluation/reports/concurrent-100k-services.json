@@ -1,0 +1,39 @@
+{
+  "docker": {
+    "server_version": "29.9.3",
+    "cpus": 10,
+    "memory_bytes": 16745758720,
+    "os": "Docker Desktop",
+    "architecture": "aarch64"
+  },
+  "images": {
+    "postgres:17-alpine": {
+      "id": "sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325",
+      "digests": [
+        "postgres@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325"
+      ],
+      "architecture": "arm64"
+    },
+    "redis:7-alpine": {
+      "id": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "digests": [
+        "redis@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"
+      ],
+      "architecture": "arm64"
+    }
+  },
+  "container_limits": {
+    "sentinelai-benchmark-postgres-1": {
+      "memory_limit_bytes": 0,
+      "nano_cpus": 0,
+      "cpu_quota": 0,
+      "cpu_period": 0
+    },
+    "sentinelai-benchmark-redis-1": {
+      "memory_limit_bytes": 0,
+      "nano_cpus": 0,
+      "cpu_quota": 0,
+      "cpu_period": 0
+    }
+  }
+}

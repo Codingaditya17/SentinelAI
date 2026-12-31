@@ -112,12 +112,14 @@ python -m evaluation.benchmark_gateway
 
 Set `TEST_DATABASE_URL` and `TEST_REDIS_URL` to run the real storage integration test; it skips when these are absent. GitHub CI supplies both services and also builds the Docker image. Local Docker verification requires a running Docker daemon.
 
-The checked-in mock benchmark measured **4.218 ms end-to-end P95** on 200 warmed sequential requests with SQLite audit writes. This is an in-process TestClient measurement, not production network overhead. The 10,000-case synthetic workload expands 60 base prompts; it is not 10,000 independently labeled examples. Detection accuracy and false positives are evaluated offline, never inferred from live block counts.
+The [concurrent TCP benchmark](evaluation/LOAD_TEST.md) completed **100,000 measured requests** across **10, 50, and 100 concurrent clients**, using real PostgreSQL audit writes and Redis rate limiting. At 100 clients, the 60,000-request phase measured **571.8 requests/sec**, **326.4 ms P95**, and **371.0 ms P99**, with **zero unexpected failures**. All 100,000 requests reconciled with additional audit events. The provider was a deterministic local mock; these are local gateway measurements, not external LLM or production performance. The <100 ms P95 target was exceeded at 50 and 100 clients. Raw samples, exact methodology, and service image digests are published with the report.
+
+The older 200-request SQLite TestClient report is retained for comparison of test methods; its **4.218 ms P95** does not describe concurrent TCP performance. The 10,000-case synthetic detection workload expands 60 base prompts; it is not 10,000 independently labeled examples. Detection accuracy and false positives remain unchanged and are evaluated separately from throughput.
 
 See [architecture and threat model](docs/architecture.md), [evaluation methodology](evaluation/README.md), and [security limitations](SECURITY.md). Implementation references: [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/) and [HTTPX timeouts](https://www.python-httpx.org/advanced/timeouts/).
 
 ## Resume wording
 
-> Built SentinelAI, a FastAPI LLM security gateway combining ML/rule-based prompt inspection, sensitive-data redaction, YAML policy enforcement, response validation, and privacy-preserving security telemetry, with OpenAI, Anthropic, and local-model adapters and reproducible adversarial evaluation.
+> Engineered a Python/FastAPI LLM security gateway with ML-based injection detection and sensitive-data redaction; benchmarked 100K requests across 10–100 concurrent clients with zero unexpected failures, measuring 571.8 requests/sec at 100 clients using PostgreSQL, Redis, and a mock LLM provider.
 
 Use the scoped benchmark numbers only with their methodology. Do not claim the proposed accuracy targets have been met.

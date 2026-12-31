@@ -2,6 +2,8 @@
 
 These reports document a baseline and its shortcomings. They do not establish production safety or meet the proposed accuracy targets.
 
+A separate [100,000-request concurrent TCP benchmark](LOAD_TEST.md) uses PostgreSQL, Redis, and 10–100 concurrent clients. At 100 clients it measured 571.8 requests/sec, 326.4 ms P95 and 371.0 ms P99 with no unexpected failures. It uses a mock provider and measures gateway load behavior; it does not validate classifier accuracy. The older 200-request in-process test below is retained with its original scope.
+
 | Metric | Measured | Scope | Proposed target |
 | --- | --- | --- | --- |
 | Injection recall | 76.7% (23/30) | 60 authored challenge prompts | ≥95% |

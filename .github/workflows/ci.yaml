@@ -32,4 +32,9 @@ jobs:
           TEST_DATABASE_URL: postgresql+asyncpg://sentinel:test_only@localhost:5432/sentinel
           TEST_REDIS_URL: redis://localhost:6379/0
       - run: python -m evaluation.run --dataset evaluation/curated.jsonl --output /tmp/curated-report.json
+      - name: Concurrent HTTP benchmark smoke test
+        run: >-
+          python -m evaluation.load_test --users 2 5 --counts 10 20 --warmup 10
+          --database-url postgresql+asyncpg://sentinel:test_only@localhost:5432/sentinel
+          --redis-url redis://localhost:6379/0 --output /tmp/load-smoke.json
       - run: docker build -t sentinelai:ci .
