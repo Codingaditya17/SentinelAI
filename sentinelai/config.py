@@ -35,7 +35,7 @@ class Policy(BaseModel):
     sensitive_output_action: Literal["block", "sanitize", "allow"] = "sanitize"
     unsafe_output_action: Literal["block", "allow"] = "block"
     max_prompt_chars: int = Field(default=16000, ge=100, le=100000)
-    requests_per_minute: int = Field(default=60, ge=1, le=10000)
+    requests_per_minute: int = Field(default=60, ge=1, le=1000000)
     confidential_terms: list[str] = Field(default_factory=list)
     unsafe_output_patterns: list[str] = Field(default_factory=list)
 
